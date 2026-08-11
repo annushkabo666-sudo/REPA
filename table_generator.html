@@ -3,140 +3,707 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Генератор таблиц HTML</title>
+    <title>Генератор выравнивания таблиц</title>
     <style>
-        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; color: #333; margin: 0; padding: 20px; }
-        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        h1 { text-align: center; color: #2c3e50; margin-bottom: 25px; }
-        label { font-weight: bold; display: block; margin-bottom: 8px; color: #4a5568; }
-        textarea { width: 100%; height: 150px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: monospace; font-size: 14px; box-sizing: border-box; resize: vertical; margin-bottom: 15px; }
-        textarea:focus { border-color: #3182ce; outline: none; }
-        .btn { background-color: #3182ce; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: background 0.2s; display: inline-block; margin-right: 10px; margin-bottom: 20px; }
-        .btn:hover { background-color: #2b6cb0; }
-        .btn-success { background-color: #38a169; }
-        .btn-success:hover { background-color: #2f855a; }
-        .preview-box { background: #edf2f7; padding: 20px; border-radius: 8px; margin-bottom: 25px; overflow-x: auto; border: 2px dashed #cbd5e0; }
-        /* Стили для загруженной таблицы */
-        .preview-box table { border-collapse: collapse; margin: 20px 0; background: white; min-width: 500px; }
-        .preview-box th, .preview-box td { border: 1px solid #cbd5e0; padding: 10px; min-width: 50px; cursor: pointer; transition: background 0.1s; position: relative; }
-        .preview-box th:hover, .preview-box td:hover { background-color: #ebf8ff; }
-        /* Класс подсветки выбранных ячеек */
-        .preview-box .selected-cell { background-color: #c6f6d5 !important; border: 2px solid #38a169 !important; font-weight: bold; }
-        .preview-box .selected-cell::after { content: "➔ right"; position: absolute; top: 2px; right: 2px; font-size: 9px; color: #2f855a; background: #e6fffa; padding: 1px 3px; border-radius: 3px; }
-        .hint { font-size: 14px; color: #718096; margin-top: -10px; margin-bottom: 20px; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e3eaf2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #1a365d;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #4a5568;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(26, 54, 93, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(26, 54, 93, 0.12);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #1a365d;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #3182ce 0%, #63b3ed 100%);
+            border-radius: 2px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background: #f8fafc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #63b3ed;
+            box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.2);
+            background: white;
+        }
+
+        textarea::placeholder {
+            color: #a0aec0;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .btn:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(49, 130, 206, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2b6cb0 0%, #2c5282 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(49, 130, 206, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4fd1c5 0%, #38b2ac 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 209, 197, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #38b2ac 0%, #319795 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 209, 197, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .preview-container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(26, 54, 93, 0.08);
+            margin-bottom: 30px;
+            overflow-x: auto;
+            min-height: 200px;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            color: #718096;
+            padding: 60px 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .preview-placeholder svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        th, td {
+            border: 2px solid #e2e8f0;
+            padding: 12px 16px;
+            text-align: left;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        th {
+            background: linear-gradient(180deg, #ebf8ff 0%, #bee3f8 100%);
+            color: #1a365d;
+            font-weight: 600;
+            position: relative;
+        }
+
+        td:hover, th:hover {
+            background: #ebf8ff;
+            cursor: pointer;
+        }
+
+        td.selected, th.selected {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+            border-color: #48bb78;
+            box-shadow: inset 0 0 0 3px rgba(72, 187, 120, 0.3);
+        }
+
+        .column-select-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 2px solid #63b3ed;
+            background: white;
+            color: #3182ce;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+            line-height: 1;
+        }
+
+        .column-select-btn:hover {
+            background: #3182ce;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .column-select-btn.active {
+            background: #48bb78;
+            border-color: #38a169;
+            color: white;
+        }
+
+        .message {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #48bb78;
+            display: block;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid #f56565;
+            display: block;
+        }
+
+        .message.info {
+            background: #bee3f8;
+            color: #2c5282;
+            border-left: 4px solid #4299e1;
+            display: block;
+        }
+
+        .instructions {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(26, 54, 93, 0.08);
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: #1a365d;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #4a5568;
+            line-height: 2;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #fef3c7 0%, #fde68a 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #92400e;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #718096;
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 <body>
+    <div class="container">
+        <header>
+            <h1>✨ Генератор выравнивания таблиц</h1>
+            <p class="subtitle">Умный инструмент для быстрого добавления выравнивания в ячейки вашей таблицы. Просто, удобно и эффективно!</p>
+        </header>
 
-<div class="container">
-    <h1>Генератор выравнивания ячеек таблицы</h1>
-    
-    <label for="inputCode">1. Вставьте исходный HTML-код таблицы сюда:</label>
-    <textarea id="inputCode" placeholder='Например: &#10;<table>&#10;  <tr><td>Текст</td><td>Число</td></tr>&#10;</table>'></textarea>
-    
-    <button class="btn" onclick="loadTable()">Загрузить таблицу для выбора</button>
-    
-    <div id="previewSection" style="display:none;">
-        <label>2. Кликните по ячейкам, в которые нужно добавить align="right":</label>
-        <p class="hint">Выбранные ячейки подцветятся зеленым цветом.</p>
-        <div class="preview-box" id="tablePreview"></div>
-        
-        <button class="btn btn-success" onclick="generateCode()">Сгенерировать код таблицы</button>
+        <div class="main-grid">
+            <div class="card">
+                <h2 class="card-title">Исходный код таблицы</h2>
+                <textarea id="inputCode" placeholder="Вставьте сюда HTML-код вашей таблицы...&#10;&#10;Например:&#10;<table>&#10;  <tbody>&#10;    <tr>&#10;      <td>Ячейка 1</td>&#10;      <td>Ячейка 2</td>&#10;    </tr>&#10;  </tbody>&#10;</table>"></textarea>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="loadTable()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        Загрузить таблицу
+                    </button>
+                </div>
+                <div id="loadMessage" class="message"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Результат</h2>
+                <textarea id="outputCode" placeholder="Здесь появится готовый код с добавленным align=&quot;right&quot;..." readonly></textarea>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="generateCode()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                        Сгенерировать код
+                    </button>
+                    <button class="btn btn-primary" onclick="copyToClipboard()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        Копировать в буфер
+                    </button>
+                </div>
+                <div id="copyMessage" class="message"></div>
+            </div>
+        </div>
+
+        <div class="preview-container" id="previewContainer">
+            <div class="preview-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <line x1="3" y1="9" x2="21" y2="9"/>
+                    <line x1="3" y1="15" x2="21" y2="15"/>
+                    <line x1="9" y1="3" x2="9" y2="21"/>
+                    <line x1="15" y1="3" x2="15" y2="21"/>
+                </svg>
+                <p>Загрузите таблицу, чтобы увидеть предпросмотр<br>и выбрать ячейки для выравнивания</p>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📖 Как это работает:</h3>
+            <ol>
+                <li>Вставьте HTML-код вашей таблицы в левое поле и нажмите <span class="highlight">«Загрузить таблицу»</span></li>
+                <li>Кликните на любую ячейку в предпросмотре, чтобы выделить её зелёным цветом</li>
+                <li>Или нажмите на кнопку <span class="highlight">↓</span> над столбцом, чтобы выделить весь столбец сразу</li>
+                <li>Повторный клик снимает выделение</li>
+                <li>Нажмите <span class="highlight">«Сгенерировать код»</span>, чтобы получить обновлённый HTML</li>
+                <li>Скопируйте результат и используйте в вашем проекте!</li>
+            </ol>
+        </div>
+
+        <footer>
+            <p>Создано с заботой о вашем удобстве 💙</p>
+        </footer>
     </div>
-    
-    <div id="resultSection" style="display:none;">
-        <label for="outputCode">3. Готовый результат (код с добавленными кусками):</label>
-        <textarea id="outputCode" readonly></textarea>
-        <button class="btn" onclick="copyToClipboard()">Копировать в буфер обмена</button>
-    </div>
-</div>
 
-<script>
-let parser = new DOMParser();
-let currentDoc = null;
+    <script>
+        let selectedCells = new Set();
+        let originalTableHTML = '';
 
-function loadTable() {
-    const rawHtml = document.getElementById('inputCode').value.trim();
-    if (!rawHtml) {
-        alert('Пожалуйста, вставьте код таблицы.');
-        return;
-    }
-    
-    // Создаем виртуальный DOM из строки
-    currentDoc = parser.parseFromString(rawHtml, 'text/html');
-    const table = currentDoc.querySelector('table');
-    
-    if (!table) {
-        alert('Ошибка: В коде не найдена таблица <table>. Проверьте правильность тегов.');
-        return;
-    }
-    
-    // Отображаем таблицу в блоке предпросмотра
-    const previewContainer = document.getElementById('tablePreview');
-    previewContainer.innerHTML = '';
-    previewContainer.appendChild(table.cloneNode(true));
-    
-    // Добавляем событие клика на ВСЕ ячейки (td и th) в отображаемой таблице
-    const cells = previewContainer.querySelectorAll('td, th');
-    cells.forEach((cell, index) => {
-        // Запишем каждой ячейке её порядковый индекс, чтобы потом найти её в исходном коде
-        cell.setAttribute('data-cell-id', index);
-        
-        // Проверим, вдруг там уже есть align="right"
-        if(cell.getAttribute('align') === 'right') {
-            cell.classList.add('selected-cell');
+        function loadTable() {
+            const inputCode = document.getElementById('inputCode').value.trim();
+            const messageEl = document.getElementById('loadMessage');
+            const previewContainer = document.getElementById('previewContainer');
+
+            if (!inputCode) {
+                showMessage(messageEl, 'Ой, кажется, код таблицы пуст. Давайте добавим его, чтобы начать!', 'error');
+                return;
+            }
+
+            const tableMatch = inputCode.match(/<table[\s\S]*?<\/table>/i);
+            if (!tableMatch) {
+                showMessage(messageEl, 'Хм, я не нашёл здесь таблицу. Проверьте, пожалуйста, код ещё раз.', 'error');
+                return;
+            }
+
+            originalTableHTML = tableMatch[0];
+            selectedCells.clear();
+
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(originalTableHTML, 'text/html');
+                const table = doc.querySelector('table');
+
+                if (!table) {
+                    throw new Error('Таблица не найдена');
+                }
+
+                let html = '<table>';
+
+                // Обработка thead
+                const thead = table.querySelector('thead');
+                if (thead) {
+                    html += '<thead>';
+                    const headerRows = thead.querySelectorAll('tr');
+                    headerRows.forEach((row, rowIndex) => {
+                        html += '<tr>';
+                        const cells = row.querySelectorAll('th, td');
+                        cells.forEach((cell, cellIndex) => {
+                            const tagName = cell.tagName.toLowerCase();
+                            const cellId = `h-${rowIndex}-${cellIndex}`;
+                            const cellContent = cell.innerHTML;
+                            html += `<${tagName} data-id="${cellId}" data-type="header" onclick="toggleCell(this)">`;
+                            html += cellContent;
+                            // Добавляем кнопку выбора столбца только для первой строки заголовка
+                            if (rowIndex === 0) {
+                                html += `<button class="column-select-btn" onclick="toggleColumn(event, ${cellIndex})" title="Выбрать столбец">↓</button>`;
+                            }
+                            html += `</${tagName}>`;
+                        });
+                        html += '</tr>';
+                    });
+                    html += '</thead>';
+                }
+
+                // Обработка tbody
+                const tbody = table.querySelector('tbody');
+                if (tbody) {
+                    html += '<tbody>';
+                    const bodyRows = tbody.querySelectorAll('tr');
+                    bodyRows.forEach((row, rowIndex) => {
+                        html += '<tr>';
+                        const cells = row.querySelectorAll('td, th');
+                        cells.forEach((cell, cellIndex) => {
+                            const tagName = cell.tagName.toLowerCase();
+                            const cellId = `b-${rowIndex}-${cellIndex}`;
+                            const cellContent = cell.innerHTML;
+                            html += `<${tagName} data-id="${cellId}" data-type="body" onclick="toggleCell(this)">`;
+                            html += cellContent;
+                            html += `</${tagName}>`;
+                        });
+                        html += '</tr>';
+                    });
+                    html += '</tbody>';
+                }
+
+                // Обработка tfoot
+                const tfoot = table.querySelector('tfoot');
+                if (tfoot) {
+                    html += '<tfoot>';
+                    const footerRows = tfoot.querySelectorAll('tr');
+                    footerRows.forEach((row, rowIndex) => {
+                        html += '<tr>';
+                        const cells = row.querySelectorAll('td, th');
+                        cells.forEach((cell, cellIndex) => {
+                            const tagName = cell.tagName.toLowerCase();
+                            const cellId = `f-${rowIndex}-${cellIndex}`;
+                            const cellContent = cell.innerHTML;
+                            html += `<${tagName} data-id="${cellId}" data-type="footer" onclick="toggleCell(this)">`;
+                            html += cellContent;
+                            html += `</${tagName}>`;
+                        });
+                        html += '</tr>';
+                    });
+                    html += '</tfoot>';
+                }
+
+                html += '</table>';
+
+                previewContainer.innerHTML = html;
+                showMessage(messageEl, 'Отлично! Таблица загружена. Теперь выберите ячейки для выравнивания.', 'success');
+
+            } catch (error) {
+                showMessage(messageEl, 'Что-то пошло не так при обработке таблицы. Проверьте корректность HTML-кода.', 'error');
+                console.error(error);
+            }
         }
 
-        cell.addEventListener('click', function() {
-            this.classList.toggle('selected-cell');
-        });
-    });
-    
-    document.getElementById('previewSection').style.display = 'block';
-    document.getElementById('resultSection').style.display = 'none';
-    // Прокрутка к таблице
-    document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
-}
+        function toggleCell(cell) {
+            if (event.target.classList.contains('column-select-btn')) {
+                return;
+            }
 
-function generateCode() {
-    if (!currentDoc) return;
-    
-    // Получаем оригинальную таблицу из нашего виртуального DOM
-    const originalTable = currentDoc.querySelector('table');
-    const originalCells = originalTable.querySelectorAll('td, th');
-    
-    // Получаем ячейки из интерактивного окна предпросмотра
-    const previewCells = document.querySelectorAll('#tablePreview td, #tablePreview th');
-    
-    // Переносим выбор
-    previewCells.forEach(pCell => {
-        const id = pCell.getAttribute('data-cell-id');
-        const oCell = originalCells[id];
-        
-        if (pCell.classList.contains('selected-cell')) {
-            // Если ячейка выбрана кликом — добавляем атрибут align="right"
-            oCell.setAttribute('align', 'right');
-        } else {
-            // Если выделение снято — убираем атрибут
-            oCell.removeAttribute('align');
+            const cellId = cell.getAttribute('data-id');
+
+            if (selectedCells.has(cellId)) {
+                selectedCells.delete(cellId);
+                cell.classList.remove('selected');
+            } else {
+                selectedCells.add(cellId);
+                cell.classList.add('selected');
+            }
         }
-    });
-    
-    // Выводим получившийся HTML обратно в текстовое поле
-    // Используем внутренности body или сам элемент, чтобы сохранить структуру
-    document.getElementById('outputCode').value = originalTable.outerHTML;
-    document.getElementById('resultSection').style.display = 'block';
-    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
-}
 
-function copyToClipboard() {
-    const copyText = document.getElementById('outputCode');
-    copyText.select();
-    copyText.setSelectionRange(0, 99999);
-    navigator.clipboard.writeText(copyText.value);
-    alert('Код успешно скопирован в буфер обмена!');
-}
-</script>
+        function toggleColumn(event, columnIndex) {
+            event.stopPropagation();
 
+            const btn = event.target;
+            const table = btn.closest('table');
+            const allCells = table.querySelectorAll('td, th');
+            let columnHasSelection = false;
+
+            // Проверяем, есть ли уже выбранные ячейки в этом столбце
+            allCells.forEach(cell => {
+                const cellId = cell.getAttribute('data-id');
+                const parts = cellId.split('-');
+                if (parts.length >= 3) {
+                    const cellColumnIndex = parseInt(parts[2]);
+                    if (cellColumnIndex === columnIndex && selectedCells.has(cellId)) {
+                        columnHasSelection = true;
+                    }
+                }
+            });
+
+            // Выделяем или снимаем выделение со всех ячеек столбца
+            allCells.forEach(cell => {
+                const cellId = cell.getAttribute('data-id');
+                const parts = cellId.split('-');
+                if (parts.length >= 3) {
+                    const cellColumnIndex = parseInt(parts[2]);
+                    if (cellColumnIndex === columnIndex) {
+                        if (columnHasSelection) {
+                            selectedCells.delete(cellId);
+                            cell.classList.remove('selected');
+                        } else {
+                            selectedCells.add(cellId);
+                            cell.classList.add('selected');
+                        }
+                    }
+                }
+            });
+
+            // Обновляем состояние кнопки
+            btn.classList.toggle('active', !columnHasSelection);
+        }
+
+        function generateCode() {
+            const messageEl = document.getElementById('copyMessage');
+
+            if (!originalTableHTML) {
+                showMessage(messageEl, 'Сначала загрузите таблицу, пожалуйста!', 'error');
+                return;
+            }
+
+            if (selectedCells.size === 0) {
+                showMessage(messageEl, 'Выделите хотя бы одну ячейку для выравнивания.', 'info');
+                return;
+            }
+
+            let resultHTML = originalTableHTML;
+
+            // Создаём массив замен, чтобы избежать проблем с индексацией
+            const replacements = [];
+
+            selectedCells.forEach(cellId => {
+                const parts = cellId.split('-');
+                if (parts.length >= 3) {
+                    const section = parts[0]; // h, b, f
+                    const rowIndex = parseInt(parts[1]);
+                    const cellIndex = parseInt(parts[2]);
+
+                    // Находим соответствующую ячейку в оригинальном HTML
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(originalTableHTML, 'text/html');
+                    const table = doc.querySelector('table');
+
+                    let rows;
+                    if (section === 'h') {
+                        const thead = table.querySelector('thead');
+                        rows = thead ? thead.querySelectorAll('tr') : [];
+                    } else if (section === 'b') {
+                        const tbody = table.querySelector('tbody');
+                        rows = tbody ? tbody.querySelectorAll('tr') : [];
+                    } else if (section === 'f') {
+                        const tfoot = table.querySelector('tfoot');
+                        rows = tfoot ? tfoot.querySelectorAll('tr') : [];
+                    }
+
+                    if (rows[rowIndex]) {
+                        const cells = rows[rowIndex].querySelectorAll('td, th');
+                        if (cells[cellIndex]) {
+                            const originalCell = cells[cellIndex].outerHTML;
+                            let newCell = originalCell;
+
+                            // Добавляем align="right", если его ещё нет
+                            if (!newCell.includes('align="right"') && !newCell.includes("align='right'")) {
+                                const tagMatch = newCell.match(/<(td|th)/i);
+                                if (tagMatch) {
+                                    newCell = newCell.replace(tagMatch[0], `<${tagMatch[1]} align="right"`);
+                                }
+                            }
+
+                            replacements.push({
+                                old: originalCell,
+                                new: newCell
+                            });
+                        }
+                    }
+                }
+            });
+
+            // Применяем замены
+            replacements.forEach(replacement => {
+                resultHTML = resultHTML.split(replacement.old).join(replacement.new);
+            });
+
+            document.getElementById('outputCode').value = resultHTML;
+            showMessage(messageEl, 'Готово! Код сгенерирован. Нажмите "Копировать в буфер", чтобы использовать.', 'success');
+        }
+
+        function copyToClipboard() {
+            const outputCode = document.getElementById('outputCode');
+            const messageEl = document.getElementById('copyMessage');
+
+            if (!outputCode.value) {
+                showMessage(messageEl, 'Сначала сгенерируйте код, пожалуйста!', 'error');
+                return;
+            }
+
+            outputCode.select();
+            outputCode.setSelectionRange(0, 99999);
+
+            try {
+                navigator.clipboard.writeText(outputCode.value).then(() => {
+                    showMessage(messageEl, 'Готово! Код скопирован в буфер обмена. Можно вставлять в ваш проект! 🎉', 'success');
+                }).catch(() => {
+                    // Fallback для старых браузеров
+                    document.execCommand('copy');
+                    showMessage(messageEl, 'Готово! Код скопирован в буфер обмена. Можно вставлять в ваш проект! 🎉', 'success');
+                });
+            } catch (err) {
+                document.execCommand('copy');
+                showMessage(messageEl, 'Готово! Код скопирован в буфер обмена. Можно вставлять в ваш проект! 🎉', 'success');
+            }
+        }
+
+        function showMessage(element, text, type) {
+            element.textContent = text;
+            element.className = 'message ' + type;
+
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+    </script>
 </body>
 </html>
