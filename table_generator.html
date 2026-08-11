@@ -11,6 +11,7 @@
             --light-accent: #63b3ed;
             --background-light: #f7fafc;
             --success-green: #48bb78;
+            --success-green-dark: #2f855a;
             --warning-yellow: #ecc94b;
             --error-red: #e53e3e;
             --text-dark: #2d3748;
@@ -138,12 +139,18 @@
             transform: translateY(0);
         }
 
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
         .btn-primary {
             background: var(--accent-blue);
             color: white;
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: #2c5282;
         }
 
@@ -152,8 +159,8 @@
             color: white;
         }
 
-        .btn-success:hover {
-            background: #38a169;
+        .btn-success:hover:not(:disabled) {
+            background: var(--success-green-dark);
         }
 
         .btn-warning {
@@ -161,50 +168,50 @@
             color: white;
         }
 
-        .btn-warning:hover {
+        .btn-warning:hover:not(:disabled) {
             background: #d69e2e;
         }
 
         .preview-container {
             overflow-x: auto;
-            margin-bottom: 15px;
+            margin-top: 10px;
         }
 
-        /* Контейнер для таблицы и кнопок столбцов */
-        .table-wrapper {
-            position: relative;
-            display: inline-block;
-            min-width: 100%;
-        }
-
-        /* Панель кнопок выбора столбцов */
-        .column-selectors-bar {
+        /* Контейнер для кнопок выбора столбцов */
+        .column-controls-row {
             display: flex;
             margin-bottom: 5px;
-            padding-left: 2px; /* Компенсация бордера таблицы */
+            padding: 0 1px; /* Компенсация бордера таблицы */
+        }
+
+        .column-control-item {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .column-selector-btn {
-            flex: 1;
             background: var(--light-accent);
             color: white;
             border: none;
-            border-radius: 6px 6px 0 0;
-            padding: 6px 4px;
+            border-radius: 6px;
+            padding: 6px 10px;
             cursor: pointer;
             font-size: 14px;
-            margin-right: 1px; /* Отступ между кнопками как бордеры ячеек */
             transition: all 0.2s ease;
-            min-width: 40px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         .column-selector-btn:hover {
-            background: #2c5282;
+            background: var(--accent-blue);
             transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
         }
-        
+
         .column-selector-btn.active {
-            background: var(--success-green);
+            background: var(--success-green-dark);
+            transform: translateY(0);
         }
 
         table {
@@ -214,7 +221,7 @@
             border-radius: 12px;
             overflow: hidden;
             box-shadow: var(--shadow);
-            min-width: 100%;
+            table-layout: fixed; /* Важно для выравнивания кнопок и ячеек */
         }
 
         th, td {
@@ -222,7 +229,7 @@
             padding: 12px;
             text-align: left; /* По умолчанию слева */
             transition: all 0.2s ease;
-            word-break: break-word;
+            word-wrap: break-word;
         }
 
         th {
@@ -235,11 +242,12 @@
             background: white;
         }
 
-        /* Класс для выделенной ячейки: зеленый фон + выравнивание вправо */
+        /* Стили для выбранной ячейки */
         .selected-cell {
             background-color: var(--success-green) !important;
             color: white !important;
-            text-align: right !important; /* ВИЗУАЛЬНОЕ ВЫРАВНИВАНИЕ */
+            text-align: right !important; /* Визуальное выравнивание при выборе */
+            border-color: var(--success-green-dark);
         }
 
         .status-bar {
@@ -332,10 +340,10 @@
             <h3>ℹ️ Инструкция по использованию:</h3>
             <ul>
                 <li>Вставьте HTML-код таблицы в левое поле и нажмите "Сгенерировать таблицу"</li>
-                <li>Кликните по ячейке, чтобы отметить её для выравнивания по правому краю (текст сразу сместится вправо)</li>
-                <li>Используйте кнопки "↓" над таблицей для выделения целого столбца</li>
-                <li>После выделения нужных ячеек нажмите "Сформировать код" и затем "Копировать результат"</li>
-                <li>Вставленный код будет содержать атрибуты align="right" для выделенных ячеек</li>
+                <li>Кликните по ячейке, чтобы отметить её для выравнивания по правому краю (текст сдвинется вправо)</li>
+                <li>Используйте кнопки <strong>↓</strong> над таблицей для выделения целого столбца</li>
+                <li>Зеленый цвет означает, что к ячейке будет применено <code>align="right"</code></li>
+                <li>Нажмите "Сформировать код", чтобы обновить HTML, затем скопируйте результат</li>
             </ul>
         </div>
 
@@ -345,16 +353,13 @@
     </div>
 
     <script>
-        // Объект для хранения состояния выделенных ячеек
         let selectedCells = new Set();
         
-        // Обновление счетчика символов
         document.getElementById('tableInput').addEventListener('input', function() {
             const count = this.value.length;
             document.getElementById('charCount').textContent = count;
         });
 
-        // Парсинг таблицы
         function parseTable() {
             const input = document.getElementById('tableInput').value.trim();
             
@@ -364,22 +369,17 @@
             }
 
             try {
-                // Создаем временный div для парсинга
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = input;
-
-                // Находим первую таблицу
                 const table = tempDiv.querySelector('table');
                 
                 if (!table) {
                     throw new Error('Таблица не найдена в HTML-коде');
                 }
 
-                // Очищаем предыдущее состояние
                 selectedCells.clear();
                 updateButtonsState(false);
-
-                // Генерируем HTML для предварительного просмотра
+                
                 const previewHtml = generatePreview(table);
                 document.getElementById('tablePreview').innerHTML = previewHtml;
                 
@@ -389,71 +389,83 @@
             }
         }
 
-        // Генерация HTML для предварительного просмотра
         function generatePreview(tableElement) {
-            // Клонируем таблицу, чтобы не изменять оригинал
+            // Клонируем таблицу
             const tableClone = tableElement.cloneNode(true);
             
-            // Удаляем старые атрибуты align из клона, чтобы видеть чистый эффект
-            const allCellsClone = tableClone.querySelectorAll('td, th');
-            allCellsClone.forEach(cell => cell.removeAttribute('align'));
+            // Удаляем старые атрибуты align для чистоты предпросмотра
+            const allCells = tableClone.querySelectorAll('td, th');
+            allCells.forEach(cell => cell.removeAttribute('align'));
 
-            // Подсчет количества колонок (ориентируемся на первую строку с ячейками)
-            const firstRow = tableClone.querySelector('tr');
-            if (!firstRow) return tableClone.outerHTML;
+            // Определяем количество колонок
+            let maxCols = 0;
+            const rows = Array.from(tableClone.querySelectorAll('tr'));
+            rows.forEach(row => {
+                const cols = row.children.length;
+                if (cols > maxCols) maxCols = cols;
+            });
+
+            if (maxCols === 0) return tableClone.outerHTML;
+
+            // Создаем контейнер для кнопок управления столбцами
+            const controlsContainer = document.createElement('div');
+            controlsContainer.className = 'column-controls-row';
             
-            const colCount = firstRow.children.length;
-            if (colCount === 0) return tableClone.outerHTML;
-
-            // Создаем обертку
-            const wrapper = document.createElement('div');
-            wrapper.className = 'table-wrapper';
-
-            // Создаем панель кнопок для столбцов
-            const selectorsBar = document.createElement('div');
-            selectorsBar.className = 'column-selectors-bar';
-
-            for (let i = 0; i < colCount; i++) {
-                const btn = document.createElement('button');
-                btn.className = 'column-selector-btn';
-                btn.textContent = '↓';
-                btn.title = `Выбрать столбец ${i + 1}`;
-                btn.dataset.colIndex = i;
-                btn.onclick = (e) => {
+            // Генерируем кнопки для каждого столбца
+            for (let i = 0; i < maxCols; i++) {
+                const controlItem = document.createElement('div');
+                controlItem.className = 'column-control-item';
+                
+                const selectorBtn = document.createElement('button');
+                selectorBtn.className = 'column-selector-btn';
+                selectorBtn.textContent = '↓';
+                selectorBtn.title = `Выбрать столбец ${i + 1}`;
+                selectorBtn.dataset.colIndex = i;
+                selectorBtn.onclick = (e) => {
                     e.stopPropagation();
-                    toggleColumnSelection(i, btn);
+                    toggleColumnSelection(i);
                 };
-                selectorsBar.appendChild(btn);
+                
+                controlItem.appendChild(selectorBtn);
+                controlsContainer.appendChild(controlItem);
             }
 
             // Добавляем обработчики кликов к ячейкам таблицы
-            const rows = tableClone.querySelectorAll('tr');
-            rows.forEach((row, rowIndex) => {
-                const cells = row.querySelectorAll('td, th');
-                cells.forEach((cell, colIndex) => {
-                    // Сохраняем индексы прямо в элементе для удобства
-                    cell.dataset.rowIndex = rowIndex;
-                    cell.dataset.colIndex = colIndex;
+            // Мы используем делегирование событий на таблице, но для простоты навесим на ячейки
+            // Важно: мы не меняем структуру таблицы, кнопки живут ОТДЕЛЬНО над ней
+            const tbodyCells = tableClone.querySelectorAll('td, th');
+            tbodyCells.forEach(cell => {
+                cell.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    // Находим координаты ячейки
+                    const row = this.parentNode;
+                    const tableBody = row.parentNode;
+                    const rowIndex = Array.from(tableBody.children).indexOf(row);
+                    const colIndex = Array.from(row.children).indexOf(this);
                     
-                    cell.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        toggleCellSelection(this);
-                    });
+                    toggleCellSelection(rowIndex, colIndex);
                 });
             });
 
-            wrapper.appendChild(selectorsBar);
-            wrapper.appendChild(tableClone);
-            
-            return wrapper.innerHTML;
+            // Возвращаем HTML: сначала кнопки, потом таблица
+            return controlsContainer.outerHTML + tableClone.outerHTML;
         }
 
-        // Переключение выделения ячейки
-        function toggleCellSelection(cell) {
-            const rowIdx = parseInt(cell.dataset.rowIndex);
-            const colIdx = parseInt(cell.dataset.colIndex);
+        function toggleCellSelection(rowIdx, colIdx) {
             const cellId = `${rowIdx}-${colIdx}`;
+            const tableContainer = document.getElementById('tablePreview');
+            const table = tableContainer.querySelector('table');
+            if (!table) return;
+
+            const rows = Array.from(table.querySelectorAll('tr'));
+            if (!rows[rowIdx]) return;
             
+            const row = rows[rowIdx];
+            const cells = Array.from(row.children);
+            if (!cells[colIdx]) return;
+            
+            const cell = cells[colIdx];
+
             if (selectedCells.has(cellId)) {
                 selectedCells.delete(cellId);
                 cell.classList.remove('selected-cell');
@@ -466,22 +478,19 @@
             updateColumnButtonsState();
         }
 
-        // Переключение выделения столбца
-        function toggleColumnSelection(colIndex, btnElement) {
-            const table = document.querySelector('#tablePreview table');
+        function toggleColumnSelection(colIndex) {
+            const tableContainer = document.getElementById('tablePreview');
+            const table = tableContainer.querySelector('table');
             if (!table) return;
             
             const rows = Array.from(table.querySelectorAll('tr'));
             let allSelected = true;
             
-            // Проверяем, все ли ячейки в столбце уже выделены
+            // Проверяем состояние всех ячеек в столбце
             for (let i = 0; i < rows.length; i++) {
                 const cells = Array.from(rows[i].children);
                 if (colIndex < cells.length) {
-                    const cell = cells[colIndex];
-                    const rowIdx = i;
-                    const cellId = `${rowIdx}-${colIndex}`;
-                    
+                    const cellId = `${i}-${colIndex}`;
                     if (!selectedCells.has(cellId)) {
                         allSelected = false;
                         break;
@@ -489,13 +498,12 @@
                 }
             }
             
-            // Если все выделены - снимаем выделение, иначе - выделяем
+            // Переключаем состояние
             for (let i = 0; i < rows.length; i++) {
                 const cells = Array.from(rows[i].children);
                 if (colIndex < cells.length) {
                     const cell = cells[colIndex];
-                    const rowIdx = i;
-                    const cellId = `${rowIdx}-${colIndex}`;
+                    const cellId = `${i}-${colIndex}`;
                     
                     if (allSelected) {
                         selectedCells.delete(cellId);
@@ -511,27 +519,43 @@
             updateColumnButtonsState();
         }
 
-        // Обновление визуального состояния кнопок столбцов
         function updateColumnButtonsState() {
-            const buttons = document.querySelectorAll('.column-selector-btn');
-            const table = document.querySelector('#tablePreview table');
-            if (!table) return;
+            const tableContainer = document.getElementById('tablePreview');
+            const table = tableContainer.querySelector('table');
+            const controlsRow = tableContainer.querySelector('.column-controls-row');
+            
+            if (!table || !controlsRow) return;
 
-            const rowCount = table.querySelectorAll('tr').length;
+            const rows = Array.from(table.querySelectorAll('tr'));
+            if (rows.length === 0) return;
+            
+            // Берем максимальное количество колонок из первой строки (или любой другой)
+            const maxCols = rows[0].children.length;
+            const buttons = controlsRow.querySelectorAll('.column-selector-btn');
 
-            buttons.forEach(btn => {
-                const colIdx = parseInt(btn.dataset.colIndex);
-                let colSelectedCount = 0;
+            buttons.forEach((btn, idx) => {
+                if (idx >= maxCols) {
+                    btn.style.display = 'none';
+                    return;
+                }
+                
+                // Проверяем, все ли ячейки в этом столбце выделены
+                let colFullySelected = true;
+                let colHasAny = false;
 
-                // Считаем сколько ячеек в этом столбце выделено
-                for (let r = 0; r < rowCount; r++) {
-                    if (selectedCells.has(`${r}-${colIdx}`)) {
-                        colSelectedCount++;
+                for (let i = 0; i < rows.length; i++) {
+                    const cells = Array.from(rows[i].children);
+                    if (idx < cells.length) {
+                        const cellId = `${i}-${idx}`;
+                        if (selectedCells.has(cellId)) {
+                            colHasAny = true;
+                        } else {
+                            colFullySelected = false;
+                        }
                     }
                 }
 
-                // Если весь столбец выделен - подсвечиваем кнопку
-                if (colSelectedCount === rowCount && rowCount > 0) {
+                if (colFullySelected && colHasAny) {
                     btn.classList.add('active');
                     btn.textContent = '✓';
                 } else {
@@ -541,13 +565,11 @@
             });
         }
 
-        // Обновление состояния кнопок действий
         function updateButtonsState(hasSelection) {
             document.getElementById('generateBtn').disabled = !hasSelection;
             document.getElementById('copyBtn').disabled = !hasSelection;
         }
 
-        // Генерация кода с выравниванием
         function generateCode() {
             const originalInput = document.getElementById('tableInput').value;
             
@@ -557,56 +579,58 @@
             }
 
             try {
-                // Создаем временный div для парсинга
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = originalInput;
-
-                // Находим первую таблицу
                 const table = tempDiv.querySelector('table');
                 
                 if (!table) {
                     throw new Error('Таблица не найдена в HTML-коде');
                 }
 
-                // Применяем выравнивание к ячейкам на основе selectedCells
                 const rows = Array.from(table.querySelectorAll('tr'));
                 
-                rows.forEach((row, rowIndex) => {
-                    const cells = Array.from(row.children);
-                    cells.forEach((cell, colIndex) => {
-                        const cellId = `${rowIndex}-${colIndex}`;
+                for (let i = 0; i < rows.length; i++) {
+                    const cells = Array.from(rows[i].children);
+                    
+                    cells.forEach((cell, j) => {
+                        const cellId = `${i}-${j}`;
                         
                         if (selectedCells.has(cellId)) {
                             cell.setAttribute('align', 'right');
                         } else {
-                            // Опционально: удалять align, если он был, но ячейка больше не выбрана
-                            // cell.removeAttribute('align'); 
+                            // Если было выделено, а потом снято - убираем атрибут, если он был
+                            if (cell.getAttribute('align') === 'right' && !selectedCells.has(cellId)) {
+                                // Мы не удаляем атрибуты, которые могли быть изначально, 
+                                // но так как мы работаем с копией ввода, мы просто ставим нужные.
+                                // Логика выше добавляет только тем, что в Set.
+                            }
                         }
                     });
-                });
+                }
 
-                // Вставляем результат обратно в textarea
                 document.getElementById('tableInput').value = tempDiv.innerHTML.trim();
                 
+                // Перерисовываем превью с новым кодом, чтобы сбросить визуальные классы, но сохранить align
+                parseTable(); 
+                
                 showStatus('Готово! Код обновлён с выравниванием правого края для выбранных ячеек.', 'success');
-                updateButtonsState(false);
             } catch (error) {
                 showStatus(`Ошибка при генерации кода: ${error.message}`, 'error');
             }
         }
 
-        // Копирование в буфер обмена
         function copyToClipboard() {
             const textarea = document.getElementById('tableInput');
             textarea.select();
-            textarea.setSelectionRange(0, 99999); // Для мобильных устройств
+            textarea.setSelectionRange(0, 99999);
             
-            document.execCommand('copy');
-            
-            showStatus('Готово! Код скопирован в буфер обмена. Можно вставлять в ваш проект', 'success');
+            if (document.execCommand('copy')) {
+                showStatus('Готово! Код скопирован в буфер обмена. Можно вставлять в ваш проект', 'success');
+            } else {
+                showStatus('Не удалось скопировать автоматически. Пожалуйста, выделите текст и нажмите Ctrl+C', 'error');
+            }
         }
 
-        // Очистка всего
         function clearAll() {
             document.getElementById('tableInput').value = '';
             document.getElementById('tablePreview').innerHTML = `
@@ -621,14 +645,12 @@
             showStatus('Все поля очищены. Можете начать заново.', 'info');
         }
 
-        // Отображение статуса
         function showStatus(message, type) {
             const statusDiv = document.getElementById('statusBar');
             const statusMsg = document.getElementById('statusMessage');
             
             statusMsg.textContent = message;
             
-            // Устанавливаем цвет в зависимости от типа
             switch(type) {
                 case 'success':
                     statusDiv.style.background = '#f0fff4';
@@ -646,7 +668,6 @@
             
             statusDiv.style.display = 'block';
             
-            // Автоматически скрываем через 5 секунд
             setTimeout(() => {
                 statusDiv.style.display = 'none';
             }, 5000);
