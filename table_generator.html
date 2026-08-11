@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор таблиц HTML</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 25px; }
+        label { font-weight: bold; display: block; margin-bottom: 8px; color: #4a5568; }
+        textarea { width: 100%; height: 150px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: monospace; font-size: 14px; box-sizing: border-box; resize: vertical; margin-bottom: 15px; }
+        textarea:focus { border-color: #3182ce; outline: none; }
+        .btn { background-color: #3182ce; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: background 0.2s; display: inline-block; margin-right: 10px; margin-bottom: 20px; }
+        .btn:hover { background-color: #2b6cb0; }
+        .btn-success { background-color: #38a169; }
+        .btn-success:hover { background-color: #2f855a; }
+        .preview-box { background: #edf2f7; padding: 20px; border-radius: 8px; margin-bottom: 25px; overflow-x: auto; border: 2px dashed #cbd5e0; }
+        /* Стили для загруженной таблицы */
+        .preview-box table { border-collapse: collapse; margin: 20px 0; background: white; min-width: 500px; }
+        .preview-box th, .preview-box td { border: 1px solid #cbd5e0; padding: 10px; min-width: 50px; cursor: pointer; transition: background 0.1s; position: relative; }
+        .preview-box th:hover, .preview-box td:hover { background-color: #ebf8ff; }
+        /* Класс подсветки выбранных ячеек */
+        .preview-box .selected-cell { background-color: #c6f6d5 !important; border: 2px solid #38a169 !important; font-weight: bold; }
+        .preview-box .selected-cell::after { content: "➔ right"; position: absolute; top: 2px; right: 2px; font-size: 9px; color: #2f855a; background: #e6fffa; padding: 1px 3px; border-radius: 3px; }
+        .hint { font-size: 14px; color: #718096; margin-top: -10px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Генератор выравнивания ячеек таблицы</h1>
+    
+    <label for="inputCode">1. Вставьте исходный HTML-код таблицы сюда:</label>
+    <textarea id="inputCode" placeholder='Например: &#10;<table>&#10;  <tr><td>Текст</td><td>Число</td></tr>&#10;</table>'></textarea>
+    
+    <button class="btn" onclick="loadTable()">Загрузить таблицу для выбора</button>
+    
+    <div id="previewSection" style="display:none;">
+        <label>2. Кликните по ячейкам, в которые нужно добавить align="right":</label>
+        <p class="hint">Выбранные ячейки подцветятся зеленым цветом.</p>
+        <div class="preview-box" id="tablePreview"></div>
+        
+        <button class="btn btn-success" onclick="generateCode()">Сгенерировать код таблицы</button>
+    </div>
+    
+    <div id="resultSection" style="display:none;">
+        <label for="outputCode">3. Готовый результат (код с добавленными кусками):</label>
+        <textarea id="outputCode" readonly></textarea>
+        <button class="btn" onclick="copyToClipboard()">Копировать в буфер обмена</button>
+    </div>
+</div>
+
+<script>
+let parser = new DOMParser();
+let currentDoc = null;
+
+function loadTable() {
+    const rawHtml = document.getElementById('inputCode').value.trim();
+    if (!rawHtml) {
+        alert('Пожалуйста, вставьте код таблицы.');
+        return;
+    }
+    
+    // Создаем виртуальный DOM из строки
+    currentDoc = parser.parseFromString(rawHtml, 'text/html');
+    const table = currentDoc.querySelector('table');
+    
+    if (!table) {
+        alert('Ошибка: В коде не найдена таблица <table>. Проверьте правильность тегов.');
+        return;
+    }
+    
+    // Отображаем таблицу в блоке предпросмотра
+    const previewContainer = document.getElementById('tablePreview');
+    previewContainer.innerHTML = '';
+    previewContainer.appendChild(table.cloneNode(true));
+    
+    // Добавляем событие клика на ВСЕ ячейки (td и th) в отображаемой таблице
+    const cells = previewContainer.querySelectorAll('td, th');
+    cells.forEach((cell, index) => {
+        // Запишем каждой ячейке её порядковый индекс, чтобы потом найти её в исходном коде
+        cell.setAttribute('data-cell-id', index);
+        
+        // Проверим, вдруг там уже есть align="right"
+        if(cell.getAttribute('align') === 'right') {
+            cell.classList.add('selected-cell');
+        }
+
+        cell.addEventListener('click', function() {
+            this.classList.toggle('selected-cell');
+        });
+    });
+    
+    document.getElementById('previewSection').style.display = 'block';
+    document.getElementById('resultSection').style.display = 'none';
+    // Прокрутка к таблице
+    document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function generateCode() {
+    if (!currentDoc) return;
+    
+    // Получаем оригинальную таблицу из нашего виртуального DOM
+    const originalTable = currentDoc.querySelector('table');
+    const originalCells = originalTable.querySelectorAll('td, th');
+    
+    // Получаем ячейки из интерактивного окна предпросмотра
+    const previewCells = document.querySelectorAll('#tablePreview td, #tablePreview th');
+    
+    // Переносим выбор
+    previewCells.forEach(pCell => {
+        const id = pCell.getAttribute('data-cell-id');
+        const oCell = originalCells[id];
+        
+        if (pCell.classList.contains('selected-cell')) {
+            // Если ячейка выбрана кликом — добавляем атрибут align="right"
+            oCell.setAttribute('align', 'right');
+        } else {
+            // Если выделение снято — убираем атрибут
+            oCell.removeAttribute('align');
+        }
+    });
+    
+    // Выводим получившийся HTML обратно в текстовое поле
+    // Используем внутренности body или сам элемент, чтобы сохранить структуру
+    document.getElementById('outputCode').value = originalTable.outerHTML;
+    document.getElementById('resultSection').style.display = 'block';
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function copyToClipboard() {
+    const copyText = document.getElementById('outputCode');
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(copyText.value);
+    alert('Код успешно скопирован в буфер обмена!');
+}
+</script>
+
+</body>
+</html>
